@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>قلعه چینه‌های رنگی - خانم سهرابی‌مهر</title>
+    <style>
+        :root { --c100: #2d6a4f; --c10: #fb8500; --c1: #e63946; --bg: #f8f9fa; }
+        
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #e0f2f1 url('https://r.jina.ai/i/9e24021200234a9496732d849509df65') no-repeat center center fixed;
+            background-size: cover; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden;
+        }
+        #game-box { 
+            background: rgba(255, 255, 255, 0.98); width: 95%; max-width: 550px; padding: 20px; 
+            border-radius: 35px; border: 6px solid #2a9d8f; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .stats { display: flex; justify-content: space-between; background: #ffea00; padding: 8px 15px; border-radius: 15px; margin-bottom: 10px; font-weight: bold; }
+        .phase { display: none; }
+        .active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+
+        /* استایل چینه‌ها با رنگ‌های درخواستی شما */
+        #visual-area { 
+            background: #ffffff; border: 2px dashed #aaa; border-radius: 15px; 
+            min-height: 200px; max-height: 250px; overflow-y: auto; margin: 15px 0; padding: 10px; 
+            display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; justify-content: center;
+        }
+        
+        /* صدتایی سبز */
+        .c-100 { width: 50px; height: 50px; background: #40916c; border: 1px solid #1b4332; position: relative; box-shadow: 2px 2px 0 #1b4332; }
+        .c-100::after { content: ''; position: absolute; width: 100%; height: 100%; background-image: linear-gradient(0deg, transparent 19%, rgba(255,255,255,.3) 20%), linear-gradient(90deg, transparent 19%, rgba(255,255,255,.3) 20%); background-size: 10px 10px; top:0; left:0; }
+        
+        /* ده‌تایی نارنجی */
+        .c-10 { width: 10px; height: 50px; background: #fb8500; border: 1px solid #e36414; box-shadow: 1px 1px 0 #e36414; position: relative; }
+        .c-10::after { content: ''; position: absolute; width: 100%; height: 100%; background-image: linear-gradient(0deg, transparent 18%, rgba(255,255,255,.3) 20%); background-size: 100% 10px; top:0; left:0; }
+
+        /* یکی قرمز */
+        .c-1 { width: 10px; height: 10px; background: #e63946; border: 1px solid #a4133c; box-shadow: 1px 1px 0 #a4133c; }
+
+        .items-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+        .item-btn { cursor: pointer; background: white; border: 2px solid #ddd; padding: 10px; border-radius: 15px; font-weight: bold; transition: 0.2s; flex: 1; }
+        .item-btn:active { transform: scale(0.9); }
+        .btn-green { border-color: #40916c; color: #1b4332; }
+        .btn-orange { border-color: #fb8500; color: #e36414; }
+        .btn-red { border-color: #e63946; color: #a4133c; }
+
+        .target-num { font-size: 35px; color: #d00000; font-weight: bold; }
+        button.main-btn { background: #2a9d8f; border: none; padding: 12px 45px; border-radius: 30px; font-size: 20px; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 5px 0 #1b665e; margin-top: 10px; }
+        button.main-btn:active { transform: translateY(3px); box-shadow: none; }
+        
+        input { font-size: 26px; width: 130px; text-align: center; border-radius: 12px; border: 3px solid #2a9d8f; padding: 6px; outline: none; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="p0" class="phase active">
+        <h2 style="color: #2a9d8f;">قلعه چینه‌های جادویی 🏰</h2>
+        <p style="font-size: 18px;">قهرمان عزیز، نامت را بنویس:</p>
+        <input type="text" id="name-input" placeholder="نام تو..."> <br><br>
+        <button class="main-btn" onclick="startGame()">ورود به دنیای اعداد 🚀</button>
+    </div>
+
+    <div id="game-content" style="display:none;">
+        <div class="stats">
+            <div>👤 قهرمان: <span id="user-name"></span></div>
+            <div>⭐ امتیاز: <span id="score-val">0</span></div>
+            <div>⏳ <span id="timer">120</span></div>
+        </div>
+
+        <div id="p1" class="phase">
+            <p>با چینه ها عدد <span id="t1" class="target-num"></span> رو بساز:</p>
+            <div class="items-row">
+                <button class="item-btn btn-green" onclick="addV(100)">🟩 ۱۰۰تایی</button>
+                <button class="item-btn btn-orange" onclick="addV(10)">🟧 ۱۰تایی</button>
+                <button class="item-btn btn-red" onclick="addV(1)">🟥 یکی</button>
+            </div>
+            <div id="visual-area"></div>
+            <div style="margin-bottom: 10px;">
+                <span style="font-size: 18px;">عدد ساخته شده: </span>
+                <span id="basket-display" style="font-size: 28px; color: #2a9d8f; font-weight: bold;">0</span>
+            </div>
+            <button onclick="clrV()" style="color:#d00000; background:none; border:none; cursor:pointer; font-weight:bold; margin-bottom:10px;">🗑️ پاک کردن چینه ها</button><br>
+            <button class="main-btn" onclick="check1()">تایید و مرحله بعد ✅</button>
+        </div>
+
+        <div id="p2" class="phase">
+            <p>رقم‌ها را در خانه‌ی درست بنویس:</p>
+            <span id="t2" class="target-num"></span>
+            <div style="display: flex; justify-content: center; gap: 8px; margin: 25px 0; direction: ltr;">
+                <div>صدگان<br><input type="number" id="h2" style="width:70px;"></div>
+                <div>دهگان<br><input type="number" id="t2i" style="width:70px;"></div>
+                <div>یکان<br><input type="number" id="o2" style="width:70px;"></div>
+            </div>
+            <button class="main-btn" onclick="check2()">تایید ✅</button>
+        </div>
+
+        <div id="p3" class="phase">
+            <p>این عدد را به رقم بنویس:</p>
+            <h2 id="t3t" style="color:#1b4332; background:#d8f3dc; padding:20px; border-radius:15px; border: 2px solid #40916c;"></h2>
+            <input type="number" id="p3i"><br><br>
+            <button class="main-btn" onclick="check3()">ثبت نهایی 🏆</button>
+        </div>
+
+        <div id="finish" class="phase">
+            <h2 id="congrats" style="color: #2a9d8f;"></h2>
+            <p style="font-size: 20px;">خانم سهرابی‌مهر به تو افتخار می‌کند! ✨</p>
+            <p>امتیاز تو:</p>
+            <h1 id="final-sc" style="color: #fb8500; font-size: 80px; margin: 15px 0;">0</h1>
+            <button class="main-btn" onclick="location.reload()">دوباره بازی کنیم؟ 😍</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let sc=0, tm=120, cur=0, tr, pName="";
+
+    function startGame() {
+        pName = document.getElementById('name-input').value;
+        if(!pName) return alert("لطفاً نامت را بنویس!");
+        document.getElementById('user-name').innerText = pName;
+        document.getElementById('p0').style.display='none';
+        document.getElementById('game-content').style.display='block';
+        i1(); startT();
+    }
+
+    function startT() {
+        setInterval(() => {
+            if(tm > 0) { tm--; document.getElementById('timer').innerText = tm; }
+            else if(tm == 0) showF();
+        }, 1000);
+    }
+
+    function addV(v) {
+        cur += v;
+        document.getElementById('basket-display').innerText = cur;
+        const area = document.getElementById('visual-area');
+        const d = document.createElement('div');
+        d.className = v===100 ? 'c-100' : (v===10 ? 'c-10' : 'c-1');
+        area.appendChild(d);
+    }
+
+    function clrV() {
+        cur = 0;
+        document.getElementById('basket-display').innerText = 0;
+        document.getElementById('visual-area').innerHTML = '';
+    }
+
+    function i1() { tr = Math.floor(Math.random()*400)+110; document.getElementById('t1').innerText = tr; showP('p1'); }
+    function check1() {
+        if(cur === tr) { sc += 100; i2(); }
+        else { alert("تعداد چینه ها درست نیست!"); clrV(); }
+        updS();
+    }
+
+    function i2() { tr = Math.floor(Math.random()*800)+101; document.getElementById('t2').innerText = tr; showP('p2'); }
+    function check2() {
+        let h=document.getElementById('h2').value, t=document.getElementById('t2i').value, o=document.getElementById('o2').value;
+        if(h == Math.floor(tr/100) && t == Math.floor((tr%100)/10) && o == tr%10) { sc += 100; i3(); }
+        else alert("رقم ها را در جای درست ننوشتی!");
+        updS();
+    }
+
+    const ws = {"دویست و ده":210, "صد و پنج":105, "سیصد و یازده":311, "چهارصد و پنجاه":450, "ششصد و دو":602};
+    function i3() {
+        let k = Object.keys(ws);
+        tr = k[Math.floor(Math.random()*k.length)];
+        document.getElementById('t3t').innerText = tr;
+        showP('p3');
+    }
+
+    function check3() {
+        if(document.getElementById('p3i').value == ws[tr]) { sc += 100; showF(); }
+        else alert("عدد را اشتباه نوشتی!");
+        updS();
+    }
+
+    function showP(id) {
+        document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function updS() { document.getElementById('score-val').innerText = sc; }
+
+    function showF() {
+        showP('finish');
+        document.getElementById('congrats').innerText = "هورا " + pName + " عزیز! پیروز شدی!";
+        document.getElementById('final-sc').innerText = sc;
+    }
+</script>
+</body>
+</html>
